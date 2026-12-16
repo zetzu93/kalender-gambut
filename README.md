@@ -11,7 +11,11 @@ URL Vercel:https://kalender-gambut-gules.vercel.app/
 3. Deploy: dorong ke GitHub publik, impor di Vercel (Framework: Other, tanpa build command).
 
 ## Tangkapan layar
-(Tambahkan gambar kalender, grafik imputasi, dan tabel evaluasi di sini.)
+![kalender](kalender.png)
+
+![grafik imputasi](grafik%20imputasi.png)
+
+![tabel evaluasi](tabel%20evaluasi.png)
 
 ## Ringkasan Hasil
 - Metode imputasi terbaik: interpolasi linier (muka air tanah: RMSE 0,023 m, MAPE 1,6%; seed 2026, 30 pengulangan).
