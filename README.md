@@ -3,6 +3,8 @@
 UAS Sistem Informasi Kehutanan, Politeknik Pertanian Negeri Samarinda.
 **Konsep (NIM berakhiran 5):** Kalender Panas Risiko, yaitu heatmap kalender risiko harian untuk seluruh periode data.
 
+URL Vercel:https://kalender-gambut-gules.vercel.app/
+
 ## Cara menjalankan
 1. Salin CSV dari dosen ke `data/sabangau.csv`.
 2. Jalankan server statis, misalnya `python -m http.server 8000`, lalu buka `http://localhost:8000`.
@@ -11,9 +13,16 @@ UAS Sistem Informasi Kehutanan, Politeknik Pertanian Negeri Samarinda.
 ## Tangkapan layar
 (Tambahkan gambar kalender, grafik imputasi, dan tabel evaluasi di sini.)
 
-## Ringkasan hasil
-- Metode imputasi terbaik: (isi dari aplikasi: metode, RMSE, MAPE muka air tanah)
+## Ringkasan Hasil
+- Metode imputasi terbaik: interpolasi linier (muka air tanah: RMSE 0,023 m, MAPE 1,6%; seed 2026, 30 pengulangan).
 - Aturan risiko: kelas dasar dari muka air tanah (≥ -0,4 / -0,6 / -0,8 m), +1 kelas bila kelembapan tanah < persentil ke-25, -1 kelas bila hujan 7 hari ≥ 50 mm.
+- Keterbatasan:
+  - Evaluasi imputasi hanya menguji celah tunggal, belum celah panjang berturut-turut.
+  - Muka air tanah yang datar di -1,04 m mungkin merupakan batas baca sensor.
+  - MAPE curah hujan tidak bermakna.
+  - Aturan risiko belum dikalibrasi dengan kejadian kebakaran.
+  - Proyeksi linier hanya untuk 4 hari.
+  - Aplikasi ini bukan alat peringatan resmi.
 - Keterbatasan: aturan belum dikalibrasi dengan kejadian kebakaran, proyeksi linier hanya untuk 4 hari, bukan alat peringatan resmi.
 
 ## Sumber dan pustaka
