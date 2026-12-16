@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalender Panas Risiko Kebakaran Gambut</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ea;--ink:#1f2a24;--mut:#5c685f;--line:#cfd5ca;--pan:#f8f9f5;--k0:#7fb59a;--k1:#e6cb6a;--k2:#e58a3a;--k3:#a8281f;--a:#2f5d50;--b:#6b4a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+header,main,footer{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding-top:24px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.2;margin:0 0 .4em}
+h1{font-size:clamp(1.7rem,5vw,2.6rem)}h2{font-size:1.5rem;margin-top:2.2em}h3{font-size:1.05rem}
+p{max-width:70ch}.mut{color:var(--mut)}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0;padding:8px 0;border-block:1px solid var(--line)}
+nav a{color:var(--a);font-weight:600;text-decoration:none}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:12px 0}
+label{display:grid;gap:2px;font-size:.85rem;color:var(--mut)}
+select,button,input[type=number]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--ink)}
+button.p{background:var(--a);color:#fff;border-color:var(--a);cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;margin:10px 0}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:3px;display:inline-block}
+#cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.mo h3{margin-bottom:6px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.g b{font-size:.7rem;color:var(--mut);font-weight:400}
+.c{aspect-ratio:1;padding:0;font-size:.78rem;border:2px solid transparent;border-radius:4px;cursor:pointer;position:relative;color:#1f2a24}
+.k0{background:var(--k0)}.k1{background:var(--k1)}.k2{background:var(--k2)}.k3{background:var(--k3);color:#fff}
+.imp::after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.pr{border:2px dashed var(--ink)}
+.c[aria-pressed=true]{outline:3px solid var(--b);outline-offset:1px}
+#det{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:16px}
+#sum{margin:8px 0;color:var(--mut)}
+svg{width:100%;height:auto;background:var(--pan);border:1px solid var(--line);border-radius:8px}
+.gl{stroke:var(--line)}.ax{font-size:11px;fill:var(--mut)}.mb{fill:#d9d2c3;opacity:.6}
+.raw{fill:none;stroke:var(--ink);stroke-width:1.6}.c1{fill:var(--a)}.c2{fill:var(--b)}
+.th{stroke:var(--k3);stroke-dasharray:5 4}.pj{fill:none;stroke:var(--k2);stroke-width:2;stroke-dasharray:5 4}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--pan)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+td.m{background:#f3e4c8;font-style:italic}
+.sc{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.scx{overflow-x:auto}
+summary{cursor:pointer;font-weight:600;margin:10px 0}
+.rule li{margin:4px 0}
+.err{background:#f6d8d4;border:1px solid var(--k3);padding:12px;border-radius:8px}
+footer{padding:30px 16px 40px;color:var(--mut);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>Kalender Panas Risiko Kebakaran Gambut</h1>
+<p class="mut">Setiap kotak adalah satu hari. Warnanya menunjukkan kelas risiko dari muka air tanah, kelembapan tanah, dan curah hujan di lahan gambut Sabangau.</p>
+<nav><a href="#kalender">Kalender</a><a href="#data">Data dan imputasi</a><a href="#proyeksi">Proyeksi dan aturan</a><a href="#metodologi">Metodologi</a></nav>
+</header>
+<main>
+<div id="err" class="err" hidden></div>
+<section id="kalender">
+<div class="bar">
+<label>Metode imputasi untuk kalender<select id="msel"><option value="auto">Otomatis (error terkecil)</option><option value="lin">Interpolasi linier</option><option value="ma">Rata-rata bergerak</option></select></label>
+<label>Unggah CSV sendiri<input type="file" id="file" accept=".csv,text/csv"></label>
+<label>Tanggal hari ke-1 (bila CSV tanpa tanggal)<input type="date" id="start"></label>
+<button class="p" id="exp" type="button">Ekspor hasil CSV</button>
+</div>
+<div id="sum"></div>
+<div class="leg" id="leg"></div>
+<div id="cal"></div>
+<div id="det" aria-live="polite">Pilih satu hari untuk melihat detailnya.</div>
+</section>
+
+<section id="data">
+<h2>Data dan imputasi</h2>
+<p>Garis hitam adalah data asli. Pita krem menandai hari tanpa data. Titik hijau dan ungu adalah nilai pengisi dari dua metode imputasi.</p>
+<div class="bar"><label>Variabel<select id="vsel"></select></label></div>
+<svg id="chart" viewBox="0 0 720 260" role="img" aria-label="Grafik deret waktu data asli dan hasil imputasi"></svg>
+<div class="leg"><span><i class="sw" style="background:var(--ink);height:3px"></i>Data asli</span><span><i class="sw" style="background:var(--a);border-radius:50%"></i>Imputasi linier</span><span><i class="sw" style="background:var(--b);border-radius:50%"></i>Imputasi rata-rata bergerak</span><span><i class="sw" style="background:#d9d2c3"></i>Data hilang</span></div>
+<details><summary>Tabel data harian (nilai miring berlatar krem adalah hasil imputasi)</summary><div class="sc"><table id="tbl"></table></div></details>
+<h3 style="margin-top:1.6em">Evaluasi imputasi</h3>
+<p>Sekitar 10% nilai yang diketahui disembunyikan secara acak, diimputasi, lalu dibandingkan dengan nilai sebenarnya. Hasilnya rata-rata dari 30 pengulangan acak.</p>
+<div class="bar"><button class="p" id="seed" type="button">Acak ulang</button><span class="mut" id="seedinfo"></span></div>
+<div class="scx"><table id="evt"></table></div>
+<p id="best"></p>
+</section>
+
+<section id="proyeksi">
+<h2>Proyeksi dan aturan risiko</h2>
+<div class="bar"><label>Jumlah titik terakhir (N)<select id="nsel"><option>5</option><option selected>7</option><option>10</option><option>14</option></select></label></div>
+<p id="projtxt"></p>
+<div class="scx"><table id="pt"></table></div>
+<h3 style="margin-top:1.6em">Aturan klasifikasi</h3>
+<div id="rules"></div>
+</section>
+
+<section id="metodologi">
+<h2>Metodologi dan keterbatasan</h2>
+<p><b>Sumber data.</b> Aplikasi memakai 192 pengamatan harian lahan gambut Sabangau, Kalimantan Tengah, yang dibagikan dosen pengampu mata kuliah. Variabelnya muka air tanah (WT), kelembapan tanah (SM), curah hujan (Rf), dan suhu permukaan (Temp). Tidak ada data yang dikarang, dan seluruh perhitungan berjalan di peramban.</p>
+<p><b>Metode.</b> Alur mengikuti baseline peatfr (Mahdiyasa et al., 2025; Taufik et al., 2022): imputasi, proyeksi, lalu klasifikasi risiko. Imputasi memakai interpolasi linier (konsep <i>interp1d</i> pada Syam'ani, 2025, Bab III.H) dan rata-rata bergerak. Galat dihitung dengan RMSE dan MAPE (Bab III.D). Proyeksi h = 4 hari memakai regresi linier dari N titik terakhir. Kelas risiko disusun dari ambang muka air tanah kritis -0,4 m (PP No. 57 Tahun 2016), dengan penyesuaian oleh kelembapan tanah dan hujan 7 hari.</p>
+<p><b>Asumsi.</b> Data dianggap harian dan berurutan. Data tidak memuat tanggal, sehingga hari diberi nomor 1 sampai 192. Curah hujan dianggap dalam mm per hari. Semua nilai hujan pada CSV di bawah 1, jadi dianggap meter dan dikali 1000; dugaan ini didukung kenaikan muka air tanah setelah hujan besar, tetapi perlu dikonfirmasi ke dosen. Nilai di tepi deret yang hilang diisi dengan nilai terdekat. Pada hari proyeksi, kelembapan tanah dan hujan 7 hari dianggap sama dengan hari terakhir.</p>
+<p><b>Keterbatasan.</b> Aturan kelas dibuat sendiri dan tidak dikalibrasi dengan kejadian kebakaran nyata, sehingga bukan PFVI. Regresi linier hanya cocok untuk horizon pendek dan tidak menangkap hujan mendadak. MAPE membesar bila nilai asli mendekati nol. Imputasi pada kekosongan panjang kurang dapat diandalkan. Kelembapan tanah turun tajam pada hari 184 sampai 189 dan tidak dibuang, padahal mungkin galat sensor. <b>Aplikasi ini adalah tugas ujian dan bukan alat peringatan resmi.</b> Untuk keputusan lapangan, rujuklah BMKG, BPBD, dan BRGM.</p>
+</section>
+</main>
+<footer>Pustaka: HTML, CSS, dan JavaScript murni tanpa pustaka eksternal (hanya Google Fonts: Public Sans dan Source Serif 4). Rujukan: Mahdiyasa et al. (2025) doi:10.1016/j.ecoinf.2025.103532; Taufik et al. (2022) Agric. For. Meteorol.; Syam'ani (2025) ULM Press; PP 57/2016.</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const NAMA=['Rendah','Sedang','Tinggi','Ekstrem'];
+const REK=['Pantau rutin dan pastikan sensor serta sekat kanal berfungsi.','Tambah frekuensi patroli, periksa tinggi muka air di kanal, siapkan peralatan.','Patroli harian, pembasahan ulang lahan dengan menyekat kanal, regu pemadam siaga.','Siaga penuh, larang pembakaran, koordinasi dengan BPBD, siapkan pompa dan sumber air.'];
+const VARS=[['WT','Muka air tanah (m)'],['SM','Kelembapan tanah'],['Rf','Curah hujan (mm)'],['Temp','Suhu permukaan (°C)']];
+const AL={date:/^(tanggal|date|tgl|waktu|time)/i,WT:/^(wt|muka|water|tma|gwl)/i,SM:/^(sm|kelembapan|kelembaban|soil|moist)/i,Rf:/^(rf|rain|hujan|curah)/i,Temp:/^(temp|suhu|lst)/i};
+let D,S,seed=2026;
+const f=(v,d=2)=>v==null||isNaN(v)?'—':v.toFixed(d).replace('.',',');
+const iso=d=>d.toISOString().slice(0,10);
+
+function num(s){s=s.trim().replace(/^"|"$/g,'');if(!s||/^(na|nan|null|-)$/i.test(s))return null;const n=parseFloat(s.replace(',','.'));return isFinite(n)?n:null}
+function pdate(s){s=s.trim().replace(/^"|"$/g,'');let m;
+ if(m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))return new Date(Date.UTC(+m[1],m[2]-1,+m[3]));
+ if(m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/))return new Date(Date.UTC(+m[3],m[2]-1,+m[1]));
+ return null}
+const DAYRX=/^(day|hari)/i,BASE=Date.UTC(2001,0,1);
+function splitL(l,sep){const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function parse(t){
+ const L=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());
+ const c=x=>(L[0].match(new RegExp(x,'g'))||[]).length;
+ const sep=c(';')>c(',')?';':c('\t')>0&&c('\t')>c(',')?'\t':',';
+ const H=splitL(L[0],sep).map(s=>s.trim()),ix={};
+ for(const k in AL)ix[k]=H.findIndex(h=>AL[k].test(h));
+ const dx=H.findIndex(h=>DAYRX.test(h)),src=ix.date>=0;
+ const lost=VARS.map(v=>v[0]).filter(k=>ix[k]<0);
+ if(lost.length)throw new Error('Kolom tidak ditemukan: '+lost.join(', ')+'. Kolom yang terbaca: '+H.join(', ')+'.');
+ if(!src&&dx<0)throw new Error('Kolom tanggal atau nomor hari tidak ditemukan. Kolom yang terbaca: '+H.join(', ')+'.');
+ const rows=new Map();
+ L.slice(1).forEach(l=>{const p=splitL(l,sep);let t=null;
+  if(src){const d=pdate(p[ix.date]||'');t=d&&+d}else{const n=num(p[dx]||'');if(n!=null)t=BASE+(n-1)*864e5}
+  if(t!=null)rows.set(t,p)});
+ if(!rows.size)throw new Error('Tidak ada baris data yang terbaca.');
+ const ks=[...rows.keys()],t0=Math.min(...ks),t1=Math.max(...ks),dates=[],raw={WT:[],SM:[],Rf:[],Temp:[]};
+ for(let t=t0;t<=t1;t+=864e5){dates.push(new Date(t));const p=rows.get(t);VARS.forEach(([k])=>raw[k].push(p?num(p[ix[k]]||''):null))}
+ const mx=Math.max(...raw.Rf.filter(v=>v!=null)),rfx=mx<1?1000:1;
+ raw.Rf=raw.Rf.map(v=>v==null?null:v*rfx);
+ return{dates,d0:dates.slice(),raw,src,rfx,hasDate:src,dn0:src?1:Math.round((t0-BASE)/864e5)+1}}
+function applyStart(){if(D.src)return;const st=pdate($('#start').value||'');
+ if(st){D.dates=D.d0.map(d=>new Date(+d-BASE+ +st));D.hasDate=true}else{D.dates=D.d0.slice();D.hasDate=false}}
+const lab=(i,d)=>D.hasDate?iso(d):'Hari '+(D.dn0+i);
+
+/* imputasi */
+function linear(a){const o=a.slice(),k=[];a.forEach((v,i)=>v!=null&&k.push(i));if(!k.length)return o;
+ for(let i=0;i<a.length;i++){if(a[i]!=null)continue;let l=-1,r=-1;
+  for(const j of k){if(j<i)l=j;else{r=j;break}}
+  o[i]=l<0?a[r]:r<0?a[l]:a[l]+(a[r]-a[l])*(i-l)/(r-l)}return o}
+function movavg(a,w=3){const o=a.slice(),n=a.length;
+ for(let i=0;i<n;i++){if(a[i]!=null)continue;let v=[];
+  for(let h=w;h<=n&&v.length<2;h++){v=a.slice(Math.max(0,i-h),i+h+1).filter(x=>x!=null)}
+  o[i]=v.length?v.reduce((x,y)=>x+y)/v.length:null}return o}
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function evalVar(a,sd){const k=[];a.forEach((v,i)=>v!=null&&k.push(i));const c=k.slice(1,-1),acc={lin:[0,0,0],ma:[0,0,0]};
+ for(let r=0;r<30;r++){const q=rng(sd+r),p=c.slice();
+  for(let i=p.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+  const h=p.slice(0,Math.round(c.length*.1)),b=a.slice();h.forEach(i=>b[i]=null);
+  const out={lin:linear(b),ma:movavg(b)};
+  for(const m in out){let se=0,ap=0,na=0;h.forEach(i=>{const e=out[m][i]-a[i];se+=e*e;if(Math.abs(a[i])>1e-6){ap+=Math.abs(e/a[i]);na++}});
+   acc[m][0]+=Math.sqrt(se/h.length);acc[m][1]+=na?ap/na*100:0}}
+ for(const m in acc){acc[m][0]/=30;acc[m][1]/=30}return acc}
+
+/* klasifikasi */
+function classify(wt,sm,r7,p25){let c=wt>=-.4?0:wt>=-.6?1:wt>=-.8?2:3;const base=c,n=[];
+ if(sm<p25&&c<3){c++;n.push('+1 (tanah kering)')}
+ if(r7>=50&&c>0){c--;n.push('-1 (hujan lebat 7 hari)')}
+ return{c,base,n}}
+
+function run(){
+ const n=D.dates.length,raw=D.raw,lin={},ma={},cur={};
+ VARS.forEach(([k])=>{lin[k]=linear(raw[k]);ma[k]=movavg(raw[k])});
+ const ev={};VARS.forEach(([k])=>ev[k]=evalVar(raw[k],seed));
+ const best=ev.WT.lin[0]<=ev.WT.ma[0]?'lin':'ma',sel=$('#msel').value,m=sel==='auto'?best:sel,src=m==='lin'?lin:ma;
+ VARS.forEach(([k])=>cur[k]=src[k]);
+ const sm=cur.SM.slice().sort((a,b)=>a-b),p25=sm[Math.floor(sm.length*.25)];
+ const r7=i=>{const w=cur.Rf.slice(Math.max(0,i-6),i+1);return w.reduce((a,b)=>a+b,0)/w.length*7};
+ const days=D.dates.map((d,i)=>{const o=classify(cur.WT[i],cur.SM[i],r7(i),p25);
+  return{date:d,lb:lab(i,d),wt:cur.WT[i],sm:cur.SM[i],rf:cur.Rf[i],tp:cur.Temp[i],r7:r7(i),imp:raw.WT[i]==null,gaps:VARS.filter(([k])=>raw[k][i]==null).map(v=>v[0]),...o,proj:false}});
+ const N=+$('#nsel').value,y=cur.WT.slice(-N),mx=(N-1)/2,my=y.reduce((a,b)=>a+b)/N;
+ let sxy=0,sxx=0;y.forEach((v,i)=>{sxy+=(i-mx)*(v-my);sxx+=(i-mx)**2});
+ const sl=sxy/sxx,ic=my-sl*mx,proj=[];
+ for(let j=1;j<=4;j++){const wt=ic+sl*(N-1+j),d=new Date(D.dates[n-1].getTime()+864e5*j),l=days[n-1];
+  const o=classify(wt,l.sm,l.r7,p25);const p={date:d,lb:lab(n-1+j,d),wt,sm:l.sm,rf:null,tp:null,r7:l.r7,imp:false,gaps:[],...o,proj:true};proj.push(p);days.push(p)}
+ S={lin,ma,cur,days,proj,ev,best,m,p25,sl,N};render()}
+
+/* tampilan */
+function render(){
+ const{days,ev,best,m,p25,sl,N,proj}=S,real=days.filter(d=>!d.proj),cnt=[0,0,0,0];real.forEach(d=>cnt[d.c]++);
+ const hil=VARS.map(([k])=>k+' '+D.raw[k].filter(v=>v==null).length).join(', ');
+ $('#sum').textContent=`${real.length} hari (${real[0].lb} sampai ${real.at(-1).lb}). Hari kosong: ${hil}. Metode terpakai: ${m==='lin'?'interpolasi linier':'rata-rata bergerak'}. Hari di bawah -0,4 m: ${real.filter(d=>d.wt<-.4).length}.${D.rfx>1?' Curah hujan dikonversi dari meter ke mm.':''}${D.hasDate?'':' CSV tanpa tanggal: isi "Tanggal hari ke-1" untuk kalender bertanggal.'}`;
+ $('#leg').innerHTML=NAMA.map((n,i)=>`<span><i class="sw k${i}"></i>${n} (${cnt[i]} hari)</span>`).join('')+'<span>● data muka air diisi imputasi</span><span>▢ garis putus: proyeksi</span>';
+ const hd=D.hasDate,by={};days.forEach((d,i)=>{const k=hd?iso(d.date).slice(0,7):'g'+Math.floor(i/28);(by[k]=by[k]||[]).push(i)});let h='';
+ for(const key in by){const ids=by[key],d0=days[ids[0]].date,tt=hd?`${MON[d0.getUTCMonth()]} ${d0.getUTCFullYear()}`:`Hari ${D.dn0+ids[0]}–${D.dn0+ids.at(-1)}`;
+  h+=`<section class="mo"><h3>${tt}</h3><div class="g">${(hd?'Sen Sel Rab Kam Jum Sab Min'.split(' '):[]).map(x=>`<b>${x}</b>`).join('')}${hd?'<i></i>'.repeat((d0.getUTCDay()+6)%7):''}`+
+  ids.map(i=>{const d=days[i];return`<button class="c k${d.c}${d.imp?' imp':''}${d.proj?' pr':''}" data-i="${i}" aria-pressed="false" aria-label="${d.lb}, risiko ${NAMA[d.c]}">${hd?d.date.getUTCDate():D.dn0+i}</button>`}).join('')+'</div></section>'}
+ $('#cal').innerHTML=h;show(real.length-1);
+ $('#vsel').innerHTML=VARS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');chart();
+ $('#tbl').innerHTML='<tr><th>Tanggal</th>'+VARS.map(v=>`<th>${v[0]}</th>`).join('')+'<th>Kelas</th></tr>'+real.map((d,i)=>`<tr><td>${d.lb}</td>`+VARS.map(([k])=>`<td class="${D.raw[k][i]==null?'m':''}">${f(S.cur[k][i])}</td>`).join('')+`<td>${NAMA[d.c]}</td></tr>`).join('');
+ $('#seedinfo').textContent='Seed acak: '+seed;
+ $('#evt').innerHTML='<tr><th>Variabel</th><th>Linier RMSE</th><th>Linier MAPE (%)</th><th>Rata-rata bergerak RMSE</th><th>Rata-rata bergerak MAPE (%)</th></tr>'+VARS.map(([k,n])=>`<tr><td>${n}</td><td>${f(ev[k].lin[0],3)}</td><td>${f(ev[k].lin[1],1)}</td><td>${f(ev[k].ma[0],3)}</td><td>${f(ev[k].ma[1],1)}</td></tr>`).join('');
+ const e=ev.WT[best];$('#best').innerHTML=`Untuk muka air tanah, metode terbaik adalah <b>${best==='lin'?'interpolasi linier':'rata-rata bergerak'}</b> (RMSE ${f(e[0],3)} m, MAPE ${f(e[1],1)}%).`;
+ $('#projtxt').textContent=`Metode: regresi linier dari ${N} titik terakhir muka air tanah (hasil imputasi). Dipilih karena sederhana, mudah dijelaskan, dan cukup untuk horizon pendek. Kemiringan saat ini ${f(sl,3)} m per hari.`;
+ $('#pt').innerHTML='<tr><th>Tanggal</th><th>WT proyeksi (m)</th><th>Kelas</th><th>Tindakan</th></tr>'+proj.map(p=>`<tr><td>${p.lb}</td><td>${f(p.wt)}</td><td>${NAMA[p.c]}</td><td style="text-align:left">${REK[p.c]}</td></tr>`).join('');
+ $('#rules').innerHTML=`<ol class="rule"><li><b>Kelas dasar dari muka air tanah (WT):</b> Rendah bila WT ≥ -0,4 m (memenuhi ambang PP 57/2016); Sedang bila -0,6 ≤ WT &lt; -0,4; Tinggi bila -0,8 ≤ WT &lt; -0,6; Ekstrem bila WT &lt; -0,8 m. Di bawah ambang, setiap penurunan 0,2 m menaikkan satu kelas.</li><li><b>Tanah kering:</b> bila kelembapan tanah di bawah persentil ke-25 data (${f(p25,2)}), naikkan satu kelas.</li><li><b>Hujan lebat:</b> bila total hujan 7 hari terakhir ≥ 50 mm, turunkan satu kelas.</li><li>Kelas tidak boleh di bawah Rendah atau di atas Ekstrem.</li></ol><div class="scx"><table><tr><th>Kelas</th><th style="text-align:left">Tindakan yang disarankan</th></tr>${NAMA.map((n,i)=>`<tr><td><i class="sw k${i}"></i> ${n}</td><td style="text-align:left">${REK[i]}</td></tr>`).join('')}</table></div>`}
+
+function show(i){const d=S.days[i];document.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+ $('#det').innerHTML=`<h3>${d.lb} · Risiko ${NAMA[d.c]}${d.proj?' (proyeksi)':''}</h3><p>Muka air ${f(d.wt)} m · Kelembapan tanah ${f(d.sm)} · Hujan ${f(d.rf,1)} mm (7 hari: ${f(d.r7,1)} mm) · Suhu ${f(d.tp,1)} °C</p><p>Dasar dari muka air: ${NAMA[d.base]}${d.n.length?'. Penyesuaian: '+d.n.join(', '):''}.${d.gaps.length?' Nilai hasil imputasi: '+d.gaps.join(', ')+'.':''}</p><p><b>Tindakan:</b> ${REK[d.c]}</p>`}
+
+function chart(){
+ const k=$('#vsel').value,raw=D.raw[k],n=raw.length,wt=k==='WT',tot=n+(wt?4:0),W=720,H=260,m={l:46,r:12,t:12,b:26},bw=(W-m.l-m.r)/tot;
+ const L=S.lin[k],M=S.ma[k],ex=[...raw,...L,...M,...(wt?S.proj.map(p=>p.wt):[]),...(wt?[-.4]:[])].filter(v=>v!=null);
+ let lo=Math.min(...ex),hi=Math.max(...ex);const pd=(hi-lo||1)*.08;lo-=pd;hi+=pd;
+ const X=i=>m.l+bw*(i+.5),Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));let s='';
+ for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4;s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${f(v,k==='Rf'?0:2)}</text>`}
+ D.dates.forEach((d,i)=>{const hd=D.hasDate;if(hd?(d.getUTCDate()===1||i===0):i%30===0)s+=`<text class="ax" x="${X(i)}" y="${H-8}">${hd?MON[d.getUTCMonth()].slice(0,3):D.dn0+i}</text>`});
+ raw.forEach((v,i)=>{if(v==null)s+=`<rect class="mb" x="${X(i)-bw/2}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}"/>`});
+ if(wt)s+=`<line class="th" x1="${m.l}" x2="${W-m.r}" y1="${Y(-.4)}" y2="${Y(-.4)}"/><text class="ax" x="${m.l+4}" y="${Y(-.4)-4}">-0,4 m</text>`;
+ let d='';raw.forEach((v,i)=>{if(v!=null)d+=(i>0&&raw[i-1]!=null?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
+ s+=`<path class="raw" d="${d}"/>`;
+ raw.forEach((v,i)=>{if(v==null)s+=`<circle class="c1" cx="${X(i)}" cy="${Y(L[i])}" r="3"/><circle class="c2" cx="${X(i)}" cy="${Y(M[i])}" r="3"/>`});
+ if(wt){const pts=[[n-1,S.cur.WT[n-1]],...S.proj.map((p,j)=>[n+j,p.wt])];s+=`<path class="pj" d="${pts.map((p,j)=>(j?'L':'M')+X(p[0])+' '+Y(p[1])).join('')}"/>`;
+  s+=`<text class="ax" x="${W-m.r}" y="${m.t+10}" text-anchor="end">garis putus: proyeksi 4 hari</text>`}
+ $('#chart').innerHTML=s}
+
+function exportCSV(){const r=['tanggal_atau_hari,WT,SM,Rf,Temp,WT_imputasi,kelas,proyeksi'].concat(S.days.map(d=>[d.lb,d.wt,d.sm,d.rf??'',d.tp??'',d.imp?1:0,NAMA[d.c],d.proj?1:0].join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'}));a.download='hasil_risiko_gambut.csv';a.click()}
+
+function load(t){try{D=parse(t);applyStart();$('#err').hidden=true;run()}catch(e){$('#err').hidden=false;$('#err').textContent=e.message}}
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)show(+b.dataset.i)});
+$('#msel').onchange=$('#nsel').onchange=()=>D&&run();
+$('#vsel').onchange=()=>chart();
+$('#start').onchange=()=>{if(D){applyStart();run()}};
+$('#seed').onclick=()=>{seed=Math.floor(Math.random()*1e6);D&&run()};
+$('#exp').onclick=()=>S&&exportCSV();
+$('#file').onchange=e=>{const fl=e.target.files[0];if(fl)fl.text().then(load)};
+fetch('data/sabangau.csv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(load).catch(()=>{$('#err').hidden=false;$('#err').textContent='Berkas data/sabangau.csv belum ada. Letakkan CSV dari dosen di folder data/ dengan nama sabangau.csv, atau unggah lewat tombol di atas.'});
+</script>
+</body>
+</html>
