@@ -27,7 +27,7 @@ URL Vercel:https://kalender-gambut-gules.vercel.app/
   - Aturan risiko belum dikalibrasi dengan kejadian kebakaran.
   - Proyeksi linier hanya untuk 4 hari.
   - Aplikasi ini bukan alat peringatan resmi.
-- Keterbatasan: aturan belum dikalibrasi dengan kejadian kebakaran, proyeksi linier hanya untuk 4 hari, bukan alat peringatan resmi.
+
 
 ## Sumber dan pustaka
 - Mahdiyasa et al. (2025), Ecological Informatics, doi:10.1016/j.ecoinf.2025.103532
